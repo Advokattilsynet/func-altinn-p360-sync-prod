@@ -87,15 +87,18 @@ namespace func_altinn_p360_sync_prod.Models
       [JsonPropertyName("vitnemalNeeded")]
       public string vitnemalNeeded { get; set; }
 
-      [XmlElement("vitnemalUrl", Order = 2)]
-      [JsonProperty("vitnemalUrl")]
-      [JsonPropertyName("vitnemalUrl")]
-      public string vitnemalUrl { get; set; }
+      [XmlAttribute("altinnRowId")]
+      [JsonPropertyName("altinnRowId")]
+      [System.Text.Json.Serialization.JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+      [Newtonsoft.Json.JsonIgnore]
+      public Guid AltinnRowId { get; set; }
 
-      [XmlElement("vitnemalPass", Order = 3)]
-      [JsonProperty("vitnemalPass")]
-      [JsonPropertyName("vitnemalPass")]
-      public string vitnemalPass { get; set; }
+      public bool ShouldSerializeAltinnRowId() => AltinnRowId != default;
+
+      [XmlElement("vitnemalFile", Order = 2)]
+      [JsonProperty("vitnemalFile")]
+      [JsonPropertyName("vitnemalFile")]
+      public string vitnemalFile { get; set; }
   }
 
   public class Praksis
@@ -277,50 +280,55 @@ namespace func_altinn_p360_sync_prod.Models
       [JsonPropertyName("orgnumber")]
       public string orgnumber { get; set; }
 
-      [XmlElement("orgname", Order = 3)]
-      [JsonProperty("orgname")]
-      [JsonPropertyName("orgname")]
-      public string orgname { get; set; }
-
-      [XmlElement("orgAddress", Order = 4)]
-      [JsonProperty("orgAddress")]
-      [JsonPropertyName("orgAddress")]
-      public AddressType orgAddress { get; set; }
-
-      [XmlElement("startupDate", Order = 5)]
-      [JsonProperty("startupDate")]
-      [JsonPropertyName("startupDate")]
-      public string startupDate { get; set; }
-
-      [XmlElement("securityObligations", Order = 6)]
-      [JsonProperty("securityObligations")]
-      [JsonPropertyName("securityObligations")]
-      public string securityObligations { get; set; }
-
-      [XmlElement("accountingObligations", Order = 7)]
-      [JsonProperty("accountingObligations")]
-      [JsonPropertyName("accountingObligations")]
-      public string accountingObligations { get; set; }
-
-      [XmlElement("reportDuty", Order = 8)]
-      [JsonProperty("reportDuty")]
-      [JsonPropertyName("reportDuty")]
-      public string reportDuty { get; set; }
-
-      [XmlElement("selectedSubunitOrgnr", Order = 9)]
+      [XmlElement("selectedSubunitOrgnr", Order = 3)]
       [JsonProperty("selectedSubunitOrgnr")]
       [JsonPropertyName("selectedSubunitOrgnr")]
       public string selectedSubunitOrgnr { get; set; }
 
-      [XmlElement("overordnetEnhetOrgnr", Order = 10)]
+      [XmlElement("overordnetEnhetOrgnr", Order = 4)]
       [JsonProperty("overordnetEnhetOrgnr")]
       [JsonPropertyName("overordnetEnhetOrgnr")]
       public string overordnetEnhetOrgnr { get; set; }
 
-      [XmlElement("activeSubunitCount", Order = 11)]
+      [XmlElement("activeSubunitCount", Order = 5)]
       [JsonProperty("activeSubunitCount")]
       [JsonPropertyName("activeSubunitCount")]
       public int activeSubunitCount { get; set; }
+
+      [XmlElement("orgname", Order = 6)]
+      [JsonProperty("orgname")]
+      [JsonPropertyName("orgname")]
+      public string orgname { get; set; }
+
+      [XmlElement("orgAddress", Order = 7)]
+      [JsonProperty("orgAddress")]
+      [JsonPropertyName("orgAddress")]
+      public AddressType orgAddress { get; set; }
+
+      [XmlElement("startupDate", Order = 8)]
+      [JsonProperty("startupDate")]
+      [JsonPropertyName("startupDate")]
+      public string startupDate { get; set; }
+
+      [XmlElement("prinsipalResponsibility", Order = 9)]
+      [JsonProperty("prinsipalResponsibility")]
+      [JsonPropertyName("prinsipalResponsibility")]
+      public string prinsipalResponsibility { get; set; }
+
+      [XmlElement("securityObligations", Order = 10)]
+      [JsonProperty("securityObligations")]
+      [JsonPropertyName("securityObligations")]
+      public string securityObligations { get; set; }
+
+      [XmlElement("accountingObligations", Order = 11)]
+      [JsonProperty("accountingObligations")]
+      [JsonPropertyName("accountingObligations")]
+      public string accountingObligations { get; set; }
+
+      [XmlElement("reportDuty", Order = 12)]
+      [JsonProperty("reportDuty")]
+      [JsonPropertyName("reportDuty")]
+      public string reportDuty { get; set; }
   }
   public class AddressType
   {
