@@ -156,7 +156,7 @@ public class SyncFunction
             if (item?.Files != null && item.Files.Any())
             {
                 _logger.LogInformation("Merging and creating new file to P360 via APIM");
-                var mergedBytes = _pdfMergeService.MergePdfDocuments(item.Files);
+                var (mergedBytes, unmergeable) = _pdfMergeService.MergePdfDocuments(item.Files);
 
                 if (mergedBytes != null && mergedBytes.Length > 0)
                 {
@@ -164,6 +164,13 @@ public class SyncFunction
                     var content = Convert.ToBase64String(mergedBytes);
 
                     await _p360Service.PostFile(fileName, documentResult?.DocumentNumber, content);
+                }
+
+                // Password protected PDFs can't be merged; attach them unchanged to the same document
+                foreach (var file in unmergeable)
+                {
+                    _logger.LogInformation($"Uploading unmergeable PDF {file.Filename} as a separate file");
+                    await _p360Service.PostFile(file.Filename, documentResult?.DocumentNumber, Convert.ToBase64String(file.Bytes));
                 }
             }
 
