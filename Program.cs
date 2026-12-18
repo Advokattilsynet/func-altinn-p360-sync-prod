@@ -22,12 +22,21 @@ builder.Services.AddOpenTelemetry()
     .UseFunctionsWorkerDefaults()
     .UseAzureMonitorExporter();
 
-// Load app settings/secrets
-var apimSettings = builder.Configuration.GetSection("ApimSettings").Get<ApimSettings>();
-if (apimSettings == null || string.IsNullOrEmpty(apimSettings.KeyVaultUri))
+// KeyVaultUri must come from app settings (ApimSettings__KeyVaultUri in Azure) since it's needed to reach Key Vault
+var keyVaultUri = builder.Configuration["ApimSettings:KeyVaultUri"];
+if (string.IsNullOrEmpty(keyVaultUri))
 {
-    throw new Exception("ApimSettings or KeyVaultUri is missing in configuration.");
+    throw new Exception("ApimSettings:KeyVaultUri is missing in configuration.");
 }
+
+// Add Key Vault as a configuration source BEFORE reading the rest of the settings,
+// so secrets named e.g. "ApimSettings--P360Url" resolve to ApimSettings:P360Url
+builder.Configuration.AddAzureKeyVault(
+    new Uri(keyVaultUri),
+    new DefaultAzureCredential());
+
+var apimSettings = builder.Configuration.GetSection("ApimSettings").Get<ApimSettings>()
+    ?? throw new Exception("ApimSettings is missing in configuration.");
 
 // Get cert from Keyvault
 X509Certificate2 cert;
@@ -94,10 +103,5 @@ builder.Services.AddHttpClient<P360Service>(client => {
 builder.Services.AddSingleton<PdfMergeService>();
 
 builder.Services.Configure<ApimSettings>(builder.Configuration.GetSection("ApimSettings")); // Bind settings to DI container for rest of the app
-
-// Add Keyvault source
-builder.Configuration.AddAzureKeyVault(
-    new Uri(apimSettings.KeyVaultUri),
-    new DefaultAzureCredential());
 
 builder.Build().Run();
